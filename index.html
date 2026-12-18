@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10251e"><meta name="description" content="Your 21-day strength, endurance and durability tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>21-Day Strong</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1511;--panel:#14251d;--panel2:#1b3026;--green:#83d6a5;--muted:#a8b9ae;--line:#2b4537}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f3f7f4;font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 16px;background:#10251e;border-bottom:1px solid var(--line)}h1{margin:0;font-size:25px}header p{margin:5px 0 0;color:var(--muted);font-size:13px}
+main{max-width:680px;margin:auto;padding:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted);font-size:13px}.big{font-size:30px;font-weight:750;color:var(--green)}
+button,input{font:inherit}button{border:0;border-radius:11px;padding:11px 14px;background:var(--green);color:#0b1b12;font-weight:700;cursor:pointer}button.secondary{background:var(--panel2);color:#eaf5ee;border:1px solid var(--line)}button:disabled{opacity:.4}
+nav{display:flex;gap:8px;overflow:auto;margin:14px 0}nav button{white-space:nowrap;padding:9px 13px}nav button.active{background:var(--green)}
+.daygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:12px}.day{padding:10px 2px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:#fff}.day.done{background:#28543b;border-color:#5ca879}.day.today{outline:2px solid var(--green)}
+.exercise{padding:12px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border:0}.exercise label{display:flex;gap:10px;align-items:flex-start}.exercise input{width:19px;height:19px;accent-color:#83d6a5;margin-top:2px}
+input[type=number]{width:100%;padding:12px;border-radius:10px;background:#0b1511;border:1px solid var(--line);color:white;margin:8px 0}
+.progress{height:9px;background:#26382e;border-radius:20px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:var(--green);width:0}
+.hidden{display:none}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.timer{font-size:42px;font-weight:800;text-align:center;margin:12px}
+small{color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+</style>
+</head>
+<body>
+<header><h1>21-Day Strong</h1><p>Build strength • endurance • durability</p></header>
+<main>
+<section id="home">
+<div class="card"><div class="row"><div><div class="muted">YOUR 21-DAY CHALLENGE</div><div class="big" id="count">0 / 21</div></div><div style="text-align:right"><div class="muted">Current weight</div><div class="big" id="weightDisplay">—</div></div></div><div class="progress"><span id="bar"></span></div><div class="muted" id="status">Start with Day 1. Consistency beats perfection.</div></div>
+<div class="card"><div class="row"><b>Choose a day</b><span class="muted">Tap to open workout</span></div><div class="daygrid" id="days"></div></div>
+<div class="card"><b>Today's guidance</b><p class="muted">Warm up for 5 minutes. Use controlled form, rest between sets, drink water and stop if you feel sharp pain, dizziness or unusual shortness of breath.</p></div>
+</section>
+<section id="workout" class="hidden"><div class="row"><button class="secondary" onclick="show('home')">← Home</button><span class="muted" id="dayLabel"></span></div><div class="card"><h2 id="workTitle"></h2><p class="muted" id="workNote"></p><div id="exerciseList"></div><div class="actions"><button onclick="finishDay()">Complete workout</button><button class="secondary" onclick="show('timer')">Rest timer</button></div></div></section>
+<section id="timer" class="hidden"><div class="row"><button class="secondary" onclick="show('home')">← Home</button><b>Rest timer</b></div><div class="card"><div class="timer" id="clock">01:00</div><div class="actions" style="justify-content:center"><button onclick="startTimer(60)">60 sec</button><button onclick="startTimer(90)">90 sec</button><button onclick="startTimer(120)">120 sec</button><button class="secondary" onclick="stopTimer()">Stop</button></div></div></section>
+<section id="progress" class="hidden"><div class="row"><button class="secondary" onclick="show('home')">← Home</button><b>Progress</b></div><div class="card"><b>Track your body weight (kg)</b><input id="weightInput" type="number" min="1" max="300" step=".1" placeholder="Enter today's weight"><button onclick="saveWeight()">Save weight</button><p class="muted" id="weightHistory"></p></div><div class="card"><b>Training tip</b><p class="muted">Eat regular meals with protein, carbohydrate and healthy fats. Sleep 7–9 hours when possible. You do not need to train to failure every day.</p></div></section>
+<nav><button class="active" id="n-home" onclick="show('home')">Home</button><button id="n-progress" onclick="show('progress')">Progress</button><button id="n-timer" onclick="show('timer')">Timer</button></nav>
+<footer>Your progress is saved on this device. Keep going safely.</footer>
+</main>
+<script>
+const plans=[
+["Chest + Triceps","Controlled reps; stop before form breaks.",["Push-ups — 3 × 8–12","Incline push-ups — 3 × 10","Close-grip push-ups — 2 × 6–10","Dumbbell floor press — 3 × 10–12","Plank — 3 × 30 sec"]],
+["Legs + Core","Move slowly and keep your knees comfortable.",["Squats — 3 × 15","Reverse lunges — 3 × 10 each leg","Glute bridges — 3 × 15","Calf raises — 3 × 20","Dead bugs — 3 × 10 each side","Wall sit — 2 × 30 sec"]],
+["Endurance + Mobility","Do 3 comfortable rounds; rest 60 seconds between rounds.",["Jumping jacks — 30 sec","High knees — 30 sec","Mountain climbers — 20 reps","Bird dogs — 10 each side","Finish with gentle stretching"]],
+["Back + Biceps + Shoulders","Use a manageable dumbbell and controlled movement.",["Single-arm dumbbell rows — 3 × 12 each","Bicep curls — 3 × 12","Shoulder press — 3 × 10","Lateral raises — 2 × 12","Superman hold — 3 × 20 sec"]],
+["Full Body","Keep 1–2 good reps in reserve.",["Squats — 3 × 15","Push-ups — 3 × 8–12","Dumbbell Romanian deadlift — 3 × 12","Dumbbell rows — 3 × 12 each","Plank — 3 × 30–45 sec"]],
+["Durability + Stamina","Easy pace, focus on balance and steady breathing.",["Brisk walk — 15–20 min","Single-leg balance — 2 × 30 sec each","Bird dogs — 2 × 10 each","Side plank — 2 × 20 sec each","Calf raises — 2 × 20","Gentle stretching"]],
+["Rest Day","Recover. A relaxed walk is optional.",["No hard workout today","Eat well, hydrate and sleep"]]
+];
+let data=JSON.parse(localStorage.getItem("strong21")||'{"done":[],"checks":{},"weights":[]}');let current=1,timerInt=null,remaining=60;
+function save(){localStorage.setItem("strong21",JSON.stringify(data));render()}
+function render(){document.getElementById("count").textContent=data.done.length+" / 21";document.getElementById("bar").style.width=(data.done.length/21*100)+"%";document.getElementById("status").textContent=data.done.length===21?"Challenge complete. Great work!":"Keep showing up. Take rest days seriously.";let w=data.weights.at(-1);document.getElementById("weightDisplay").textContent=w?w.kg+" kg":"—";let d=document.getElementById("days");d.innerHTML="";for(let i=1;i<=21;i++){let b=document.createElement("button");b.className="day"+(data.done.includes(i)?" done":"")+(i===current?" today":"");b.textContent=i;b.onclick=()=>openDay(i);d.appendChild(b)}document.getElementById("weightHistory").textContent=data.weights.length?data.weights.map(x=>x.kg+" kg").join("  •  "):"No weight entries yet."}
+function show(s){["home","workout","timer","progress"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==s));document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));let n=document.getElementById("n-"+s);if(n)n.classList.add("active")}
+function openDay(n){current=n;let p=plans[(n-1)%7];document.getElementById("dayLabel").textContent="DAY "+n+" OF 21";document.getElementById("workTitle").textContent=p[0];document.getElementById("workNote").textContent=(n<=7?"Week 1: learn technique. ":n<=14?"Week 2: add a set to the first two strength exercises only if comfortable. ":"Week 3: lower slowly for about 3 seconds if form stays good. ")+p[1];let list=document.getElementById("exerciseList");list.innerHTML="";p[2].forEach((x,i)=>{let div=document.createElement("div");div.className="exercise";let lab=document.createElement("label"),cb=document.createElement("input");cb.type="checkbox";cb.checked=!!(data.checks[n]&&data.checks[n][i]);cb.onchange=()=>{data.checks[n]=data.checks[n]||{};data.checks[n][i]=cb.checked;save()};lab.append(cb,document.createTextNode(x));div.append(lab);list.append(div)});show("workout")}
+function finishDay(){if(!data.done.includes(current))data.done.push(current);save();show("home")}
+function saveWeight(){let v=Number(document.getElementById("weightInput").value);if(!v||v<1||v>300){alert("Enter a valid weight in kg.");return}data.weights.push({kg:v,date:new Date().toLocaleDateString()});document.getElementById("weightInput").value="";save()}
+function paintClock(){document.getElementById("clock").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0")}
+function stopTimer(){if(timerInt)clearInterval(timerInt);timerInt=null}
+function startTimer(s){stopTimer();remaining=s;paintClock();timerInt=setInterval(()=>{remaining--;paintClock();if(remaining<=0){stopTimer();alert("Rest finished. Ready for your next set?")}},1000)}
+render();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
